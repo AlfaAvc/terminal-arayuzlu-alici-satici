@@ -50,6 +50,7 @@ class ScoringSystem:
 
     def apply_event(self, state: GameState, event_type: ScoringEventType, event_key: tuple[Any, ...]) -> bool:
         """Olayı daha önce uygulanmadıysa duruma işler."""
+        # İPUCU (Tekrar Koruması): Aynı event_key daha önce işlendiyse puan iki kez değiştirilmez.
         if event_key in state.applied_scoring_events:
             return False
         trust_d, patience_d = self.compute_deltas(event_type, state.difficulty)

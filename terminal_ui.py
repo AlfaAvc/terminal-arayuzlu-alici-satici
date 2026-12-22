@@ -84,6 +84,7 @@ def satir_sar(metin: str, maks_genislik: int) -> list[str]:
 
 def kutu_yazdir(baslik: str, satirlar: list[str], kenar_renk: str = CAMGOBEGI) -> None:
     """Sabit genişlikli, düzgün hizalanmış Unicode çerçeveli panel çizer."""
+    # İPUCU: Renk kodları karakter sayısını bozmasın diye gorunur_uzunluk() ile hizalama yapılır.
     ic = GENISLIK - 4
     if baslik:
         baslik_duz = f" {baslik} "
@@ -138,6 +139,7 @@ def menu_sec(baslik: str, secenekler: list[tuple[object, str]], varsayilan_idx: 
 
 def fiyat_grafigi_satirlari(state: GameState, yukseklik: int = 7) -> list[str]:
     """Fiyat geçmişini sade Unicode/ASCII karakterlerle grafiğe döker."""
+    # İPUCU: Matplotlib yerine sıfır bağımlılıkla S (Satıcı), A (Alıcı) ve * (Anlaşma) ızgaraya ölçeklenir.
     noktalar = state.price_history
     if len(noktalar) <= 1:
         return [renk("Grafik ilk teklif geldiğinde çizilecek.", SOLUK)]

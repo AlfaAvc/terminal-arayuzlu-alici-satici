@@ -321,6 +321,7 @@ class GameEngine:
             self._add_chat(rnd, "player", "Oyuncu", _INTERVENTION_TEXTS.get(intervention, intervention.display_name), intervention.display_name, "MÜDAHALE", iv_price)
 
         # 2) Alıcı kararı + doğrulama + puanlama
+        # İPUCU: Ajanlar oyun verisini doğrudan değiştirmez; sadece karar önerir, motor doğrulayıp uygular.
         buyer_dec, _ = self.negotiation_system.validate_buyer_decision(
             self.buyer_agent.decide(self.get_buyer_observation(buyer_iv)), self.state
         )
@@ -439,6 +440,7 @@ class GameEngine:
 
     def resolve_purchase_decision(self, buy: bool) -> GameState:
         """Konuşma sonundaki son satın alma / satış kararını uygular."""
+        # İPUCU: Pazarlık anlaşmayla bitse bile son söz oyuncunundur (Alıcı: Al/Alma, Satıcı: Sat/Vazgeç).
         if self.state.game_over or not self.state.awaiting_purchase_decision:
             return self.state
 

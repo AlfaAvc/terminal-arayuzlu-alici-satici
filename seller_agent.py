@@ -64,6 +64,7 @@ class SellerAgent:
 
     @staticmethod
     def _bounded_trust_multiplier(trust: int, personality: SellerPersonality) -> float:
+        # İPUCU: Güven arttıkça satıcı biraz daha esner ama çarpan [0.75, 1.25] ile sınırlıdır (fiyat kontrolsüz düşmez).
         clamped = max(0, min(100, trust))
         mult = max(0.75, min(1.25, 1.0 + 0.25 * ((clamped - 50) / 50.0)))
         if personality == SellerPersonality.STUBBORN:
@@ -172,6 +173,7 @@ class SellerAgent:
             return self._build_decision(obs, AgentAction.REJECT, safe_ask, buyer_offer=buyer_offer, lowball=True, extra_meta={"lowball_rejected": True}, **base)
 
         # 4) Kişilik, zorluk, güven, ikna, kondisyon ve kusura göre indirim oranı
+        # İPUCU: İnatçı (0.16) en az, Yardımsever (0.34) en çok taviz verir; Kurnaz ise alıcı bütçesine bakar.
         progress = min(1.0, max(0.0, obs.negotiation_round / max(1, obs.max_rounds)))
         cunning_mode = ""
 
@@ -190,6 +192,7 @@ class SellerAgent:
         else:
             base_rate = 0.26 + 0.12 * progress
 
+        # İPUCU: Zorluk taviz çarpanı burada uygulanır (Kolay: 1.35x, Orta: 1.00x, Zor: 0.68x).
         rate = base_rate * profile.seller_concession_mult * self._bounded_trust_multiplier(obs.seller_trust, obs.personality) * self._condition_multiplier(obs.product_condition)
         if is_persuading:
             rate += profile.persuasion_bonus * _PERSUASION_SCALE[obs.personality]
@@ -213,6 +216,7 @@ class SellerAgent:
         rate = max(0.03, min(0.68, rate))
 
         # 5) Yeni karşı teklifi hesapla (taban ve eski fiyat sınırları içinde)
+        # İPUCU: Satıcı asla seller_min_price altına inemez ve önceki fiyatının üstüne çıkamaz.
         concession = max(1, int(round(headroom * rate)))
         if iv == PlayerIntervention.SELLER_OFFER_CONCESSION:
             concession = max(concession, min(headroom, max(200, int(round(obs.initial_price * 0.035)))))

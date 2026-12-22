@@ -136,6 +136,7 @@ class NegotiationSystem:
                 action, price, fixed = AgentAction.COUNTER_OFFER, seller_min, True
                 reason = f"{reason} [Alıcı teklifi taban fiyatın ({seller_min} TL) altında olduğu için güvenli karşı teklife çevrildi]".strip()
             else:
+                # İPUCU (Kritik Fiyat Kuralı): Alıcı, satıcının güncel istediği fiyattan fazla ödemez.
                 agreed = min(buyer_price, current_ask)
                 if agreed > budget:
                     action, price, fixed = AgentAction.COUNTER_OFFER, current_ask, True
@@ -173,6 +174,7 @@ class NegotiationSystem:
         max_budget: int,
     ) -> Optional[int]:
         """Teklifler kesişirse alıcının asla fazla ödemediği uzlaşı fiyatını döndürür."""
+        # İPUCU: Ortalama alınmaz! Teklifler kesişirse min(alıcı, satıcı) seçilir ve taban/bütçe kontrol edilir.
         if buyer_offer is None or buyer_offer <= 0 or seller_offer <= 0:
             return None
         if buyer_offer < seller_offer or min_price > max_budget:

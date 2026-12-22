@@ -50,6 +50,7 @@ class BuyerAgent:
     @staticmethod
     def _compute_targets(obs: BuyerObservation) -> tuple[int, Optional[int]]:
         """Kusurlara göre etkin hedef fiyatı ve adil kusur tavanını döndürür."""
+        # İPUCU: Gizli kusur tespit edildiyse alıcı hedefini kusur indirimine göre aşağı çeker.
         budget_cap = max(0, obs.buyer_budget)
         min_floor = min(budget_cap, max(0, int(obs.initial_price * 0.45)))
 
@@ -64,6 +65,7 @@ class BuyerAgent:
     @staticmethod
     def _classify_tit_for_tat_mode(obs: BuyerObservation) -> str:
         """Satıcının son turdaki tavrına göre Kısasa Kısas modunu seçer."""
+        # İPUCU (Kısasa Kısas): Satıcı indirim yaparsa 'cooperative' (yumuşar), diretirse 'firm' (sertleşir).
         if obs.buyer_offers_count == 0 or obs.buyer_offer is None:
             return "opening"
         if obs.last_seller_action is None:
@@ -126,6 +128,7 @@ class BuyerAgent:
         has_med_high = any(d.severity in (DefectSeverity.MEDIUM, DefectSeverity.HIGH) for d in obs.detected_defects)
         common = dict(effective_target=eff_target, fair_defect_ceiling=defect_ceiling, seller_price=seller_price, rng=rng)
 
+        # İPUCU: Alıcı karar sırası → (1) Çekilme → (2) Oyuncu kabul → (3) Otomatik çekilme → (4) Otomatik kabul → (5) Yeni teklif.
         # 1) Çekilme kararı
         if obs.player_intervention == PlayerIntervention.WALK_AWAY or strategy == BuyerStrategy.WALK_AWAY:
             return self._build_decision(obs, AgentAction.WALK_AWAY, BuyerStrategy.WALK_AWAY, None, **common)
@@ -244,6 +247,7 @@ class BuyerAgent:
             return min(budget, prev), max_will
 
         gap = ceiling - prev
+        # İPUCU: Stratejiye göre aradaki fiyat farkının (gap) yüzde kaçı kadar yukarı çıkılacağı belirlenir.
         if strategy == BuyerStrategy.AGGRESSIVE:
             step_ratio = 0.20 + (0.07 if obs.consecutive_rejections >= 2 else 0.0) - (0.04 if obs.seller_trust < 35 else 0.0)
         elif strategy == BuyerStrategy.PATIENT:

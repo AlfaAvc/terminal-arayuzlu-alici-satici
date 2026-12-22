@@ -67,6 +67,7 @@ class EndingManager:
         init_price = state.initial_price or (product.initial_price if product else 0)
 
         # 1) Satın alma gerçekleştiyse öncelik sırası
+        # İPUCU: Sıra kritik! Gizli kusurlu ürün ucuza alınsa bile önce HIDDEN_DEFECT döner.
         if state.purchased:
             final_price = state.final_price if state.final_price is not None else (state.current_price or state.seller_offer)
             actual = product.actual_defect if product else None
@@ -84,6 +85,7 @@ class EndingManager:
             return EndingType.WIN_WIN
 
         # 2) Satın alma gerçekleşmediyse öncelik sırası
+        # İPUCU: Sabır 0 ise kriz; kusur tespit edip bilerek çekildiyse SMART_SHOPPING; aksi halde NO_AGREEMENT.
         if state.buyer_patience <= 0:
             return EndingType.NEGOTIATION_CRISIS
         if state.walked_away and state.detected_defects:
