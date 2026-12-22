@@ -1,30 +1,20 @@
 # Terminal Arayüzlü Alıcı Satıcı (AI Pazarlık Simülasyonu)
 
-Tek klasörde, **arayüzsüz**, **dış paketsiz** ve **blok açıklamalı** sade Python terminal uygulaması.  
-İki kural tabanlı yapay zekâ ajanı (**Alıcı** ve **Satıcı**) ikinci el elektronik ürünler üzerinde en fazla 10 tur pazarlık yapar. Hazır LLM API, internet bağlantısı veya `pip install` gerektirmez; yalnızca Python standart kütüphanesi (`random`, `argparse`, `unittest`) kullanılır.
+Tek klasörde, **4 sade Python dosyası** hâlinde, **arayüzsüz**, **dış paketsiz** ve **blok açıklamalı** terminal simülasyonu.  
+İki kural tabanlı yapay zekâ ajanı (**Alıcı** ve **Satıcı**) ikinci el elektronik ürünler üzerinde en fazla 10 tur pazarlık yapar. Hazır LLM API, internet bağlantısı veya `pip install` gerektirmez; yalnızca Python standart kütüphanesi (`random`, `argparse`, `sys`) kullanılır.
 
 ---
 
-## Klasör Yapısı (Yalnızca 3 Ana Dosya)
+## 4 Dosya ve 4 Kişilik GitHub Anlatım Planı
 
-| Dosya | Açıklama |
-| :--- | :--- |
-| [`main.py`](main.py) | Tüm program tek dosyada (4 konuşmacıya göre 4 yorumlu bölüm) |
-| [`test_pazarlik.py`](test_pazarlik.py) | Temel kuralları doğrulayan 7 `unittest` testi |
-| `README.md` | Slaytsız GitHub sunum rehberi ve çalıştırma komutları |
+Her konuşmacı doğrudan kendi dosyasına tıklayarak Türkçe `# --- Blok ... ---` açıklamaları üzerinden anlatımını yapabilir:
 
----
-
-## 4 Kişilik GitHub Anlatım Planı (Slaytsız Sunum)
-
-Her kişi doğrudan kendi bölüm bağlantısına tıklayarak `main.py` içindeki Türkçe blok açıklamaları üzerinden anlatımını yapabilir:
-
-| Konuşmacı | Bölüm ve Tıklanabilir Link | Anlatılacak Başlıklar |
+| Konuşmacı | Dosya | Görevi / Anlatılacak Başlıklar |
 | :--- | :--- | :--- |
-| **1. Kişi** | [`main.py#L13`](main.py#L13) — **Bölüm 1: Veriler, Kurallar ve Oyun Kurulumu** | 4 ürün kataloğu, zorluk çarpanları (`1.35x / 1.0x / 0.68x`), 5 alıcı stratejisi, 4 satıcı kişiliği, 7 oyun sonu, `seed` ile sabitlenen gizli kusur (`yeni_oyun`, `urun_incele`) |
-| **2. Kişi** | [`main.py#L265`](main.py#L265) — **Bölüm 2: Alıcı ve Satıcı Ajan Kararları** | Ajanların zıt hedefleri, `alici_karar_ver`, **Kısasa Kısas (Tit-for-Tat)** modları, `satici_karar_ver`, bütçe ve `taban` fiyat koruması |
-| **3. Kişi** | [`main.py#L539`](main.py#L539) — **Bölüm 3: Tur Motoru, Puanlama ve 7 Oyun Sonu** | `puan_guncelle` (normal tur güveni artırmaz), `tur_oynat` doğrulama adımları, ortalama alınmaması / **`min(alıcı, satıcı)`** kuralı, `son_karar_ver`, 7 oyun sonu öncelik sırası (`sonuc_belirle`) |
-| **4. Kişi** | [`main.py#L814`](main.py#L814) — **Bölüm 4: Terminal Çalıştırma** & [`test_pazarlik.py`](test_pazarlik.py) | `ALICI_MUDAHALELERI` / `SATICI_MUDAHALELERI`, `oyunu_calistir`, canlı `python3 main.py --oto ...` demosu ve `7/7 OK` test sonuçları |
+| **1. Kişi** | [`veri.py`](veri.py) | 4 ürün kataloğu, zorluk çarpanları (`1.35x / 1.0x / 0.68x`), 5 alıcı stratejisi, 4 satıcı kişiliği, 7 oyun sonu açıklaması ve yardımcılar (`yuvarla`, `tl`, `sinirla`) |
+| **2. Kişi** | [`ajanlar.py`](ajanlar.py) | `alici_karar_ver` (**Kısasa Kısas** 4 modu, kusura göre hedef düşüşü, bütçe sınırı) ve `satici_karar_ver` (kişilik/zorluk/güven indirimi, `taban` fiyat koruması) |
+| **3. Kişi** | [`oyun.py`](oyun.py) | `yeni_oyun` (`seed` ile sabitlenen gizli kusur), `urun_incele`, `puan_guncelle` (normal tur güveni artırmaz), `tur_oynat` (**`min(alıcı, satıcı)`** kuralı), `son_karar_ver`, `sonuc_belirle` (7 son öncelik sırası) ve `ozet_olustur` |
+| **4. Kişi** | [`main.py`](main.py) | Müdahale menüleri, `oyunu_calistir`, canlı `python3 main.py --oto` demosu ve dahili doğrulama testleri (`python3 main.py --test` → `7/7 OK`) |
 
 ---
 
@@ -56,8 +46,8 @@ python3 main.py
 # 3. Hızlı otomatik demo (Satıcı rolü + Kısasa Kısas)
 python3 main.py --oto --rol satici --strateji kisasa_kisas --kisilik profesyonel --inceleme detayli --seed 42
 
-# 4. Otomatik birim testlerini çalıştır (7/7 OK)
-python3 -m unittest test_pazarlik.py -v
+# 4. Dahili 7 doğrulama testini çalıştır (ek test dosyası yok)
+python3 main.py --test
 ```
 *(Windows'ta `python3` yerine `python` yazabilirsin.)*
 
